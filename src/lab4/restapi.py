@@ -10,10 +10,9 @@ import psycopg
 from fastapi import APIRouter, FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
+from lab4.config import DSN
 from lab4.repository import PostgresRepository, Repository
 from lab4.schemas import BicycleIn, CustomerIn, RentalIn, StationIn
-
-DSN = "postgresql://postgres:postgres@localhost:5432/postgres"
 
 Row = dict[str, Any]
 
@@ -65,7 +64,13 @@ def crud_router(name: str, schema: type[BaseModel], repo: Repository) -> APIRout
 
     @router.delete("/{item_id}", status_code=204)
     def delete_item(item_id: int) -> None:
-        if not repo.delete(item_id):
+        try:
+            deleted = repo.delete(item_id)
+        except psycopg.errors.ForeignKeyViolation as e:
+            raise HTTPException(
+                status_code=409, detail="запис використовується іншими записами"
+            ) from e
+        if not deleted:
             raise not_found(item_id)
 
     return router

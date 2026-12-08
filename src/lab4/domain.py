@@ -7,10 +7,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-# Регулярні вирази для валідації (використовуються і в REST API)
-EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
-PHONE_RE = re.compile(r"\+380\d{9}")
-SERIAL_RE = re.compile(r"[A-Z]{2}-\d{6}")
+# Регулярні вирази для валідації (використовуються і в REST API).
+# re.ASCII: \d і \w збігаються лише з ASCII, а не з усіма Unicode-цифрами.
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", re.ASCII)
+PHONE_RE = re.compile(r"\+380\d{9}", re.ASCII)
+SERIAL_RE = re.compile(r"[A-Z]{2}-\d{6}", re.ASCII)
 
 ALLOWED_WHEELS = frozenset({12, 16, 20, 24, 26, 27.5, 28, 29})
 MAX_GEARS = 30
