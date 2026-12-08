@@ -1,0 +1,35 @@
+erDiagram
+    STATIONS ||--o{ BICYCLES : "зберігає (1:N)"
+    CUSTOMERS ||--o{ RENTALS : "оформлює"
+    BICYCLES ||--o{ RENTALS : "орендується"
+
+    STATIONS {
+        int id PK
+        varchar name UK
+        varchar address
+    }
+    BICYCLES {
+        int id PK
+        varchar serial_number UK
+        varchar brand
+        varchar model
+        numeric wheel_size
+        int gears
+        numeric price
+        numeric mileage_km
+        varchar state
+        int station_id FK
+    }
+    CUSTOMERS {
+        int id PK
+        varchar full_name
+        varchar email UK
+        varchar phone
+    }
+    RENTALS {
+        int id PK
+        int customer_id FK
+        int bicycle_id FK
+        timestamptz started_at
+        numeric distance_km
+    }
