@@ -1,0 +1,10 @@
+flowchart TD
+    S([START]) --> G[guard<br/>RegexPromptGuard]
+    G -- "заблоковано" --> E([END])
+    G -- "безпечно" --> R[retrieve<br/>BM25Retriever]
+    R --> GEN[generate<br/>LLM openrouter/free]
+    GEN -- "є tool_call<br/>tool_calls &lt; 2" --> T[tools<br/>find_available_bicycles]
+    T --> GEN
+    GEN -- "відповідь готова" --> E
+    T -.-> DB[(PostgreSQL<br/>bicycles, stations)]
+    R -.-> KB[/knowledge/*.md/]

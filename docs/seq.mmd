@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor U as Користувач
+    participant CLI as CLI (__main__)
+    participant G as guard
+    participant R as retrieve
+    participant L as generate (LLM)
+    participant T as tools
+    participant DB as PostgreSQL
+    U->>CLI: «Які велосипеди вільні на Політехніці?»
+    CLI->>G: question
+    G->>G: RegexPromptGuard.check()
+    G-->>CLI: blocked = None
+    CLI->>R: question
+    R->>R: BM25Retriever.retrieve(k=3)
+    R-->>L: SystemMessage(КОНТЕКСТ) + HumanMessage
+    L->>L: OpenRouter openrouter/free
+    L-->>T: tool_call find_available_bicycles(station="Політехніка", limit=3)
+    T->>T: перевірка STATION_RE, limit 1..10
+    T->>DB: SELECT ... WHERE state='available' AND s.name ILIKE %(pattern)s
+    DB-->>T: 3 рядки
+    T-->>L: ToolMessage(JSON)
+    L-->>CLI: AIMessage (текст відповіді)
+    CLI-->>U: Відповідь агента

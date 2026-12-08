@@ -1,0 +1,73 @@
+classDiagram
+    direction LR
+    class PromptGuard {
+        <<Protocol>>
+        +check(text) str|None
+    }
+    class KnowledgeRetriever {
+        <<Protocol>>
+        +retrieve(question, k) list~Chunk~
+    }
+    class ChatModel {
+        <<Protocol>>
+        +bind_tools(tools)
+        +invoke(messages) AIMessage
+    }
+    class BikeDataSource {
+        <<Protocol>>
+        +available_bicycles(station, limit) list~dict~
+    }
+    class Chunk {
+        <<dataclass>>
+        +source: str
+        +text: str
+        +score: float
+    }
+    class RegexPromptGuard {
+        +check(text) str|None
+    }
+    class BM25Retriever {
+        -_chunks
+        -_idf
+        +retrieve(question, k) list~Chunk~
+    }
+    class ChatOpenAI {
+        <<langchain_openai>>
+    }
+    class PostgresBikeData {
+        -_dsn: str
+        +available_bicycles(station, limit)
+    }
+    class AgentState {
+        <<TypedDict>>
+        question
+        blocked
+        context
+        messages
+        tool_calls
+    }
+    class graph_py {
+        <<module>>
+        +build_graph(guard, retriever, llm, tools) CompiledGraph
+    }
+    class tools_py {
+        <<module>>
+        +make_bike_tool(source) BaseTool
+        find_available_bicycles(station, limit)
+    }
+    class llm_py {
+        <<module>>
+        +make_llm() ChatOpenAI
+    }
+    PromptGuard <|.. RegexPromptGuard
+    KnowledgeRetriever <|.. BM25Retriever
+    ChatModel <|.. ChatOpenAI
+    BikeDataSource <|.. PostgresBikeData
+    BM25Retriever ..> Chunk
+    llm_py ..> ChatOpenAI : створює
+    graph_py --> PromptGuard
+    graph_py --> KnowledgeRetriever
+    graph_py --> ChatModel
+    graph_py --> tools_py
+    graph_py ..> AgentState
+    tools_py --> BikeDataSource

@@ -1,7 +1,7 @@
 [project]
 name = "lab4"
 version = "0.1.0"
-description = "Add your description here"
+description = "ЛР4 REST API оренди велосипедів + ЛР8 RAG-агент"
 readme = "README.md"
 authors = [
     { name = "Rostyslav", email = "rostyslav@example.com" }
@@ -20,6 +20,9 @@ lab4 = "lab4:main"
 requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = ["lab4", "bike_agent"]
+
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
@@ -27,6 +30,12 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+agent = [
+    "langgraph>=0.4",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.3",
+]
+
 [tool.ruff]
 line-length = 100
 
@@ -35,3 +44,8 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 strict = true
+mypy_path = "src"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
